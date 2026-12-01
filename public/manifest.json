@@ -1,0 +1,25 @@
+{
+  "name": "Hex-Siege",
+  "short_name": "Hex-Siege",
+  "description": "Lead a faction across a vast battlefield in offline or online strategy matches.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101622",
+  "theme_color": "#101622",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23101622'/%3E%3Cpath fill='%2379f2c0' d='M96 16 166 56v80l-70 40-70-40V56z'/%3E%3Cpath fill='%23101622' d='M96 45 141 71v52l-45 26-45-26V71z'/%3E%3Cpath fill='%2379f2c0' d='m96 61 30 55H66z'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23101622'/%3E%3Cpath fill='%2379f2c0' d='M256 42 442 149v214L256 470 70 363V149z'/%3E%3Cpath fill='%23101622' d='m256 119 119 69v136l-119 69-119-69V188z'/%3E%3Cpath fill='%2379f2c0' d='m256 160 80 148H176z'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

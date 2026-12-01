@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101622">
+  <meta name="description" content="Command a faction, build an army, and outplay the enemy across a vast battlefield.">
+  <title>Hex-Siege</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%2379f2c0' d='M32 3 57 17v30L32 61 7 47V17z'/%3E%3Cpath fill='%23101622' d='M32 13 48 22v20l-16 9-16-9V22z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Hex-Siege home"><span class="brand-mark">⬡</span><span>HEX<span class="brand-accent">-SIEGE</span></span></a>
+      <div class="top-status"><span id="connection-dot" class="connection-dot"></span><span id="connection-label">Checking connection</span></div>
+    </header>
+
+    <section id="lobby" class="lobby">
+      <div class="hero-copy">
+        <p class="eyebrow">REAL-TIME COMMAND · THREE FACTIONS</p>
+        <h1>Build the force.<br><span>Own the frontier.</span></h1>
+        <p class="hero-description">Raise a base, call in armor and aircraft, and lead your allies across a hundred-square war zone.</p>
+        <div class="radar-preview" aria-hidden="true"><span class="radar-sweep"></span><i class="radar-contact contact-one"></i><i class="radar-contact contact-two"></i><i class="radar-contact contact-three"></i><b>FRONTIER SCAN · LIVE</b></div>
+      </div>
+      <div class="lobby-panel">
+        <div class="mode-heading"><span class="live-pip"></span><div><strong>Set the battle plan</strong><small>Choose a mode, faction, and battlefield</small></div></div>
+        <div class="setup-grid">
+          <label class="setup-field" for="mode-select"><span>Match mode</span><select id="mode-select">
+            <option value="duel">Online Duel · 1v1</option>
+            <option value="coop">Co-op · Fight the Boss</option>
+          </select></label>
+          <label class="setup-field" for="faction-select"><span>Your faction</span><select id="faction-select">
+            <option value="aegis">Aegis Union</option><option value="verdant">Verdant Compact</option><option value="cinder">Cinder Directorate</option>
+          </select></label>
+          <label class="setup-field" id="ally-faction-field" for="ally-faction-select"><span>AI ally faction</span><select id="ally-faction-select">
+            <option value="verdant">Verdant Compact</option><option value="aegis">Aegis Union</option><option value="cinder">Cinder Directorate</option>
+          </select></label>
+          <label class="setup-field" id="boss-faction-field" for="boss-faction-select"><span>Boss faction</span><select id="boss-faction-select">
+            <option value="cinder">Cinder Directorate</option><option value="aegis">Aegis Union</option><option value="verdant">Verdant Compact</option>
+          </select></label>
+          <label class="setup-field map-choice" for="map-select"><span>Battlefield</span><select id="map-select">
+          <option value="frontier">Shattered Frontier</option>
+          <option value="woodlands">Emerald Woodlands</option>
+          <option value="highlands">Crown of Ridges</option>
+          <option value="riverlands">Three River Crossings</option>
+          </select></label>
+          <label class="setup-field" id="boss-difficulty-field" for="boss-difficulty"><span>Boss threat</span><select id="boss-difficulty">
+            <option value="easy">Easy</option><option value="hard">Hard</option><option value="brutal">Brutal</option>
+          </select></label>
+        </div>
+        <button id="bot-button" class="primary-button">⚔ <span>Start Offline Match</span><span class="button-arrow">→</span></button>
+        <div class="online-actions">
+          <button id="create-button" class="secondary-button">Create Online Room</button>
+          <div class="join-row"><input id="room-code" maxlength="4" autocomplete="off" placeholder="ROOM CODE" aria-label="Room code"><button id="join-button" class="secondary-button">Join</button></div>
+        </div>
+        <div class="offline-notice" id="offline-notice" hidden><span>● Offline Mode</span> Online rooms are unavailable. Offline battles work without a connection.</div>
+        <p id="lobby-message" class="message" aria-live="polite"></p>
+      </div>
+      <div class="feature-row"><span>⌁ &nbsp; 100×100 theatre</span><span>◈ &nbsp; Three faction rosters</span><span>◉ &nbsp; Solo or online co-op</span></div>
+    </section>
+
+    <section id="game" class="game-layout" hidden>
+      <div class="game-header">
+        <div><p class="eyebrow" id="match-caption">MATCH IN PROGRESS</p><h2 id="opponent-name">Opponent</h2></div>
+        <div class="match-code" id="match-code"></div>
+        <button id="leave-button" class="icon-button" aria-label="Leave match" title="Leave match">↗</button>
+      </div>
+      <div class="arena">
+        <div class="player-card opponent-card">
+          <div class="player-avatar enemy-avatar">EN</div>
+          <div class="player-info"><strong id="enemy-label">Opponent</strong><span>ENEMY NEXUS</span></div>
+          <div class="nexus-health"><div class="health-track"><i id="enemy-health-bar"></i></div><b id="enemy-health">100</b></div>
+        </div>
+        <div class="board-wrap">
+          <div class="board-label"><span>100 × 100 BATTLEFIELD</span><span id="board-hint">Scout to reveal enemy territory</span></div>
+          <div id="board-viewport" class="board-viewport">
+            <canvas id="board" aria-label="Scrollable isometric 100 by 100 battlefield"></canvas>
+          </div>
+          <div class="board-legend">
+            <span><i class="legend-dot legend-forest"></i>Forest · cover</span>
+            <span><i class="legend-dot legend-ridge"></i>Ridge · blocked</span>
+            <span><i class="legend-dot legend-river"></i>River · slow</span>
+            <span><i class="legend-dot legend-highland"></i>High ground · vision</span>
+          </div>
+        </div>
+        <div class="player-card self-card">
+          <div class="player-avatar self-avatar">YOU</div>
+          <div class="player-info"><strong>You</strong><span>YOUR NEXUS</span></div>
+          <div class="nexus-health"><div class="health-track"><i id="self-health-bar"></i></div><b id="self-health">100</b></div>
+        </div>
+      </div>
+      <div class="command-strip">
+        <span class="map-chip">⬡ &nbsp; 100 × 100 sector</span>
+        <span id="selection-count">0 units selected</span>
+        <button id="select-all-button" class="small-control">Select all</button>
+        <button id="clear-selection-button" class="small-control">Clear</button>
+        <button id="center-map-button" class="small-control">Center</button>
+      </div>
+      <div class="group-controls">
+        <strong>ARMY GROUPS</strong><span id="group-help">Ctrl+Shift+1–9 assigns · 1–9 selects</span>
+        <button id="assign-group-button" class="small-control" type="button">Assign selected</button>
+        <div id="group-slots" class="group-slots">
+          <button type="button" data-group-slot="1" aria-label="Select group 1"><kbd>1</kbd><span>—</span></button>
+          <button type="button" data-group-slot="2" aria-label="Select group 2"><kbd>2</kbd><span>—</span></button>
+          <button type="button" data-group-slot="3" aria-label="Select group 3"><kbd>3</kbd><span>—</span></button>
+          <button type="button" data-group-slot="4" aria-label="Select group 4"><kbd>4</kbd><span>—</span></button>
+          <button type="button" data-group-slot="5" aria-label="Select group 5"><kbd>5</kbd><span>—</span></button>
+          <button type="button" data-group-slot="6" aria-label="Select group 6"><kbd>6</kbd><span>—</span></button>
+          <button type="button" data-group-slot="7" aria-label="Select group 7"><kbd>7</kbd><span>—</span></button>
+          <button type="button" data-group-slot="8" aria-label="Select group 8"><kbd>8</kbd><span>—</span></button>
+          <button type="button" data-group-slot="9" aria-label="Select group 9"><kbd>9</kbd><span>—</span></button>
+        </div>
+      </div>
+      <div class="action-bar">
+        <div class="gold-display"><span class="gold-icon">✦</span><div><b id="gold-count">220</b><small>YOUR GOLD</small></div></div>
+        <div class="action-buttons">
+          <button id="army-button" class="buy-button"><span class="unit-icon minion-icon">➤</span><span><b>Train</b><small>Selected factory</small></span></button>
+          <button id="build-button" class="buy-button"><span class="unit-icon tower-icon">⌑</span><span><b>Build</b><small>Command Tower</small></span></button>
+          <button id="tech-button" class="buy-button"><span class="unit-icon tech-icon">✳</span><span><b>Research</b><small>Research Lab</small></span></button>
+          <button id="upgrade-tower-button" class="buy-button" hidden><span class="unit-icon tower-icon">⇧</span><span><b>Upgrade Tower</b><small id="tower-upgrade-cost"></small></span></button>
+        </div>
+      </div>
+      <div id="unit-picker" class="unit-picker" role="group" aria-label="Choose an army unit" hidden>
+        <div class="picker-heading"><div><strong>Recruit an army</strong><small id="unit-picker-hint">Barracks unlocks armored forces</small></div><button class="picker-close" data-close-menu aria-label="Close unit picker">×</button></div>
+        <div id="unit-options" class="unit-options"></div>
+      </div>
+      <div id="build-picker" class="unit-picker" role="group" aria-label="Choose a structure" hidden>
+        <div class="picker-heading"><div><strong>Build structures</strong><small>Place near your army or base</small></div><button class="picker-close" data-close-menu aria-label="Close build menu">×</button></div>
+        <div id="building-options" class="unit-options"></div>
+      </div>
+      <div id="tech-picker" class="unit-picker" role="group" aria-label="Choose a research upgrade" hidden>
+        <div class="picker-heading"><div><strong>Research Lab</strong><small>Improve your forces</small></div><button class="picker-close" data-close-menu aria-label="Close research menu">×</button></div>
+        <div id="research-options" class="unit-options"></div>
+      </div>
+      <div class="game-footer"><span id="game-message" aria-live="polite">Select units, then right-click or tap a destination.</span><span>Base income <b>+30</b> every 3 seconds</span></div>
+    </section>
+
+    <div id="result-modal" class="modal-backdrop" hidden>
+      <section class="result-card" role="dialog" aria-modal="true" aria-labelledby="result-title">
+        <div class="result-emblem">⬡</div><p class="eyebrow">MATCH COMPLETE</p><h2 id="result-title">Victory</h2><p id="result-description"></p>
+        <button id="rematch-button" class="primary-button">Return to menu <span class="button-arrow">→</span></button>
+      </section>
+    </div>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/engine.js"></script>
+  <script src="/game.js"></script>
+</body>
+</html>
